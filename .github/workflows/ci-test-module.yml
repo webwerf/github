@@ -7,22 +7,35 @@
 #   jobs:
 #     test:
 #       uses: webwerf/github/.github/workflows/ci-test-module.yml@v2
+#       with:
+#         server: looping
 #       secrets: inherit
 #
 # Used by:
 #   - webwerf/wvuaw (.github/workflows/test.yml)
+#   - tech42-bv/velkom (.github/workflows/test.yml)
 
 name: CI Test Module
 
 on:
   workflow_call:
+    inputs:
+      server:
+        description: "Production server the module runs on: a name from tech42-bv/webhare-ci/versions"
+        required: true
+        type: string
+      image:
+        description: "Explicit image for a trial run against a next release"
+        required: false
+        type: string
+        default: ""
     secrets:
       MODULES_TOKEN:
         description: "GitHub token for private repo access"
         required: true
 
 jobs:
-  runtest-vs-main:
+  runtest:
     runs-on: ubuntu-latest
     env:
       CI_PROJECT_DIR: ${{ github.workspace }}
@@ -34,8 +47,16 @@ jobs:
       - name: Configure git for private GitHub repos
         run: git config --global url."https://x-access-token:${{ secrets.MODULES_TOKEN }}@github.com/".insteadOf "https://github.com/"
 
-      - name: Run tests against main
-        run: curl -s https://build.webhare.dev/ci/scripts/testmodule.sh | bash -s -- -w main
+      - name: Choose WebHare image
+        id: image
+        uses: tech42-bv/webhare-ci@main
+        with:
+          server: ${{ inputs.server }}
+          image: ${{ inputs.image }}
+
+      - name: Run tests
+        shell: bash
+        run: curl --fail --silent --show-error https://build.webhare.dev/ci/scripts/testmodule.sh | bash -s -- -w "${{ steps.image.outputs.image }}"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
