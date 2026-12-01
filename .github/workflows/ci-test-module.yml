@@ -1,12 +1,12 @@
 # Reusable CI Test Module Workflow
-# Usage: uses: webwerf/github/.github/workflows/ci-test-module.yml@v2
+# Usage: uses: webwerf/github/.github/workflows/ci-test-module.yml@v3
 #
 # Required secret in calling repo: MODULES_TOKEN
 #
 # Example usage:
 #   jobs:
 #     test:
-#       uses: webwerf/github/.github/workflows/ci-test-module.yml@v2
+#       uses: webwerf/github/.github/workflows/ci-test-module.yml@v3
 #       with:
 #         server: looping
 #       secrets: inherit
