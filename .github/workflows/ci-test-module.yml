@@ -10,7 +10,10 @@
 #       uses: webwerf/github/.github/workflows/ci-test-module.yml@v4
 #       with:
 #         server: looping
-#       secrets: inherit
+#       # secrets: inherit does not reach a reusable workflow in another org, so pass them explicitly
+#       secrets:
+#         MODULES_TOKEN: ${{ secrets.MODULES_TOKEN }}
+#         LOOPING_MODULES_TOKEN: ${{ secrets.LOOPING_MODULES_TOKEN }}
 #
 # Used by:
 #   - loopingcom/wvuaw (.github/workflows/test.yml)
