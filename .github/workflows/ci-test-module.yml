@@ -1,18 +1,19 @@
 # Reusable CI Test Module Workflow
-# Usage: uses: webwerf/github/.github/workflows/ci-test-module.yml@v3
+# Usage: uses: webwerf/github/.github/workflows/ci-test-module.yml@v4
 #
 # Required secret in calling repo: MODULES_TOKEN
+# Optional: LOOPING_MODULES_TOKEN for dependencies in the loopingcom org (a fine-grained token reads one owner only)
 #
 # Example usage:
 #   jobs:
 #     test:
-#       uses: webwerf/github/.github/workflows/ci-test-module.yml@v3
+#       uses: webwerf/github/.github/workflows/ci-test-module.yml@v4
 #       with:
 #         server: looping
 #       secrets: inherit
 #
 # Used by:
-#   - webwerf/wvuaw (.github/workflows/test.yml)
+#   - loopingcom/wvuaw (.github/workflows/test.yml)
 #   - tech42-bv/velkom (.github/workflows/test.yml)
 
 name: CI Test Module
@@ -33,6 +34,9 @@ on:
       MODULES_TOKEN:
         description: "GitHub token for private repo access"
         required: true
+      LOOPING_MODULES_TOKEN:
+        description: "GitHub token for private repos in the loopingcom org"
+        required: false
 
 jobs:
   runtest:
@@ -45,7 +49,14 @@ jobs:
           submodules: recursive
 
       - name: Configure git for private GitHub repos
-        run: git config --global url."https://x-access-token:${{ secrets.MODULES_TOKEN }}@github.com/".insteadOf "https://github.com/"
+        env:
+          LOOPING_MODULES_TOKEN: ${{ secrets.LOOPING_MODULES_TOKEN }}
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.MODULES_TOKEN }}@github.com/".insteadOf "https://github.com/"
+          # git picks the longest matching insteadOf, so loopingcom repos get their own token
+          if [ -n "$LOOPING_MODULES_TOKEN" ]; then
+            git config --global url."https://x-access-token:${LOOPING_MODULES_TOKEN}@github.com/loopingcom/".insteadOf "https://github.com/loopingcom/"
+          fi
 
       - name: Choose WebHare image
         id: image
